@@ -370,7 +370,7 @@ main_menu(){
         printf "  Desktop       : XFCE4\n  Display       : %s\n  Audio         : %s\n" "$DISPLAY_NUM" "$PULSE_ADDR"
         line
         printf "%b\n\n" "$GREEN$BOLD  MAIN CONTROL PANEL$RESET"
-        printf "  %b Full Auto Debian Desktop Setup\n" "$GREEN[01]$RESET"
+        printf "  %b A-to-Z Linux Workstation Installer\n" "$GREEN[01]$RESET"
         printf "  %b Start XFCE Desktop + Audio\n" "$GREEN[02]$RESET"
         printf "  %b Stop Desktop\n" "$GREEN[03]$RESET"
         printf "  %b Audio Connection Test\n" "$GREEN[04]$RESET"
@@ -384,7 +384,19 @@ main_menu(){
         printf "%b" "$CYAN$BOLD  HACKLAB@DEBIAN >> $RESET"
         read -r choice
         case "$choice" in
-            1|01) full_setup ;;
+            1|01)
+                local installer="$HOME/hacklab-a2z-installer.sh"
+                if [ ! -f "$installer" ]; then
+                    info "Downloading HACKLAB A-to-Z Installer..."
+                    curl -fL "https://raw.githubusercontent.com/1ovimani/-HackLab-Termux/main/hacklab-a2z-installer.sh" -o "$installer" || {
+                        error "Could not download A-to-Z Installer."
+                        pause
+                        continue
+                    }
+                    chmod +x "$installer"
+                fi
+                bash "$installer"
+                ;;
             2|02) start_desktop ;;
             3|03) stop_desktop ;;
             4|04) audio_test ;;
