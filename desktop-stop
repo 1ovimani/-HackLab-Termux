@@ -1,0 +1,24 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# HACKLAB Debian XFCE Desktop stopper
+# Developer: MD. SHARIFUL ISLAM
+echo "Stopping Debian XFCE Desktop..."
+proot-distro login debian -- bash -lc '
+pkill -TERM xfce4-session 2>/dev/null || true
+pkill -TERM xfwm4 2>/dev/null || true
+pkill -TERM xfce4-panel 2>/dev/null || true
+pkill -TERM xfdesktop 2>/dev/null || true
+pkill -TERM xfconfd 2>/dev/null || true
+' 2>/dev/null || true
+
+echo "Stopping Termux:X11..."
+pkill -TERM termux-x11 2>/dev/null || true
+sleep 2
+if pgrep -a termux-x11 >/dev/null 2>&1; then
+  pkill -KILL termux-x11 2>/dev/null || true
+  sleep 1
+fi
+if pgrep -a termux-x11 >/dev/null 2>&1; then
+  echo "WARNING: Termux:X11 process is still detected."
+else
+  echo "Desktop stopped."
+fi
