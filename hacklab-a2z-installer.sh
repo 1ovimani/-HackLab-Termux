@@ -25,6 +25,36 @@ bad(){ printf "%b\n" "$RED[FAIL]$R $*"; }
 run_step(){
   step=$((step+1)); printf "\n%b\n" "$C━━━━━━━━ STEP $step: $* ━━━━━━━━$R"
 }
+storage_bytes(){
+  df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print $4*1024; exit}'
+}
+human_size(){
+  awk -v n="$1" 'BEGIN {split("B KB MB GB TB",u," ");i=1;while(n>=1024&&i<5){n/=1024;i++}printf "%.1f %s",n,u[i]}'
+}
+storage_panel(){
+  local avail total used pct bar filled i
+  read -r total used avail < <(df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print $2*1024,$3*1024,$4*1024}')
+  [ -n "${avail:-}" ] || { warn "Storage information unavailable."; return; }
+  pct=$(( used*100/(total>0?total:1) ))
+  filled=$(( (total-avail)*20/(total>0?total:1) ))
+  bar=""
+  for ((i=0;i<20;i++)); do if [ "$i" -lt "$filled" ]; then bar+="█"; else bar+="░"; fi; done
+  printf "%b\n" "$C┌────────────── LIVE INTERNAL STORAGE ──────────────┐$R"
+  printf "  Total: %s | Used: %s | Free: %s\n" "$(human_size "$total")" "$(human_size "$used")" "$(human_size "$avail")"
+  printf "  Usage: [%s] %s%%\n" "$bar" "$pct"
+  printf "%b\n" "$C└───────────────────────────────────────────────────┘$R"
+}
+storage_check(){
+  local required="$1" available
+  available="$(storage_bytes)"
+  storage_panel
+  printf "  Recommended minimum free: %s\n" "$(human_size "$required")"
+  if [ "$available" -lt "$required" ]; then
+    warn "Free storage is below the recommended minimum."
+    printf "Continue anyway? [y/N]: "; read -r answer
+    case "$answer" in y|Y|yes|YES) return 0;; *) return 1;; esac
+  fi
+}
 need_termux(){
   if [ ! -d /data/data/com.termux/files/usr ]; then
     echo "Run this installer inside Termux."; exit 1
@@ -73,9 +103,11 @@ ART
 printf "%b\n" "$R"
 echo "Developer: MD. SHARIFUL ISLAM | HACKLAB"
 echo "Log file: $LOG_FILE"
+  storage_panel
 
 system_setup(){
   run_step "Detect architecture and prepare Termux"
+  storage_panel
   detect_arch
   pkg update -y || { echo "Termux package update failed."; return 1; }
   pkg upgrade -y || warn "Termux upgrade reported errors."
@@ -84,6 +116,7 @@ system_setup(){
   host_pkg termux-x11-nightly
 
   run_step "Install or reuse Debian rootfs"
+  storage_panel
   if proot-distro login "$DISTRO" -- /bin/true >/dev/null 2>&1; then
     ok "Existing Debian detected; preserving it."
   else
@@ -97,6 +130,7 @@ system_setup(){
   ok "Debian architecture verified: $actual"
 
   run_step "Install base system, XFCE, fonts and utilities"
+  storage_panel
   debian apt-get update || return 1
   debian env DEBIAN_FRONTEND=noninteractive apt-get upgrade -y || warn "Debian upgrade reported errors."
   install_group "XFCE and X11 desktop" xfce4 xfce4-goodies dbus-x11 x11-xserver-utils xauth xfonts-base xfce4-terminal thunar thunar-volman file-roller mousepad ristretto pavucontrol
@@ -106,6 +140,7 @@ system_setup(){
 }
 configure_system(){
   run_step "Configure locale, desktop and audio"
+  storage_panel
   debian bash -lc '
   set +e
   sed -i "s/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/" /etc/locale.gen
@@ -163,6 +198,7 @@ full_apps(){
 }
 finish(){
   run_step "Final configuration and checks"
+  storage_panel
   if command -v pulseaudio >/dev/null 2>&1; then
     pulseaudio --check >/dev/null 2>&1 || pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1" || warn "PulseAudio start failed."
   fi
@@ -214,6 +250,8 @@ BANNER
     1|01|2|02|3|03)
       printf "%b" "$Y Start selected installation? [y/N]: $R"; read -r answer
       case "$answer" in y|Y|yes|YES) ;; *) echo "Cancelled."; exit 0;; esac
+      case "$mode" in 1|01) required=$((4*1024*1024*1024));; *) required=$((12*1024*1024*1024));; esac
+      storage_check "$required" || { warn "Installation cancelled due to storage check."; exit 0; }
       system_setup || { echo "System installation failed. Log: $LOG_FILE"; exit 1; }
       case "$mode" in 2|02) full_apps;; esac
       case "$mode" in 3|03) install_apps;; esac
