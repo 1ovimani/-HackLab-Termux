@@ -183,7 +183,7 @@ Choose **1** for the guided full setup. After installation, choose **2** to star
 
 **Important:** Install the Android **Termux:X11 app** separately from its official project/release source. The script can install the Termux-side package, but cannot silently install the Android APK. Keep Termux and Termux:X11 from compatible sources. Audio uses the default local PulseAudio TCP endpoint `127.0.0.1:4713`.
 
-The script targets Termux with `proot-distro` and Debian (normally Debian 12). It does not require root. Package availability can vary by CPU architecture and Debian mirror; optional utility packages may be skipped if unavailable.
+The script detects the Termux CPU architecture and selects the matching Debian architecture (for example, ARM64/arm64 or 32-bit ARM/armhf). It then verifies the installed Debian architecture before installing packages. Optional apps are installed individually, so packages unavailable on a particular architecture can be skipped without stopping the core desktop setup. It targets Termux with `proot-distro` and Debian (normally Debian 12), and does not require root.
 
 ## Project
 Maintainer: [@1ovimani](https://github.com/1ovimani)  
