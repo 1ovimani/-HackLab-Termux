@@ -21,7 +21,7 @@ step=0; failed=0; skipped=0
 say(){ printf "%b\n" "$C[HACKLAB]$R $*"; }
 ok(){ printf "%b\n" "$G[ OK ]$R $*"; }
 warn(){ printf "%b\n" "$Y[WARN]$R $*"; }
-bad(){ printf "%b\n' "$RED[FAIL]$R $*"; }
+bad(){ printf "%b\\n" "$RED[FAIL]$R $*"; }
 run_step(){
   step=$((step+1)); printf "\n%b\n" "$C━━━━━━━━ STEP $step: $* ━━━━━━━━$R"
 }
