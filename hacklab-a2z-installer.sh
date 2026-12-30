@@ -73,92 +73,132 @@ ART
 printf "%b\n" "$R"
 echo "Developer: MD. SHARIFUL ISLAM | HACKLAB"
 echo "Log file: $LOG_FILE"
-echo
-warn "This installs a large desktop and development suite; several GB and stable internet are recommended."
-warn "Termux:X11 Android APK must be installed separately from the official project release."
-printf "Continue? [y/N]: "; read -r answer
-case "$answer" in y|Y|yes|YES) ;; *) echo "Cancelled."; exit 0;; esac
 
-run_step "Detect architecture and prepare Termux"
-detect_arch
-pkg update -y || { echo "Termux package update failed."; exit 1; }
-pkg upgrade -y || warn "Termux upgrade reported errors."
-host_pkg proot-distro pulseaudio termux-tools wget curl git nano procps coreutils openssh
-pkg install -y x11-repo || warn "Could not enable x11-repo."
-host_pkg termux-x11-nightly
+system_setup(){
+  run_step "Detect architecture and prepare Termux"
+  detect_arch
+  pkg update -y || { echo "Termux package update failed."; return 1; }
+  pkg upgrade -y || warn "Termux upgrade reported errors."
+  host_pkg proot-distro pulseaudio termux-tools wget curl git nano procps coreutils openssh
+  pkg install -y x11-repo || warn "Could not enable x11-repo."
+  host_pkg termux-x11-nightly
 
-run_step "Install or reuse Debian rootfs"
-if proot-distro login "$DISTRO" -- /bin/true >/dev/null 2>&1; then
-  ok "Existing Debian detected; preserving it."
-else
-  proot-distro install "$DISTRO" || { echo "Debian installation failed."; exit 1; }
-fi
-actual="$(debian dpkg --print-architecture 2>/dev/null)" || { echo "Cannot access Debian."; exit 1; }
-if [ "$actual" != "$EXPECTED" ]; then
-  echo "Architecture mismatch: Termux target=$EXPECTED, Debian=$actual. Existing rootfs preserved; stopping."
-  exit 1
-fi
-ok "Debian architecture verified: $actual"
+  run_step "Install or reuse Debian rootfs"
+  if proot-distro login "$DISTRO" -- /bin/true >/dev/null 2>&1; then
+    ok "Existing Debian detected; preserving it."
+  else
+    proot-distro install "$DISTRO" || return 1
+  fi
+  actual="$(debian dpkg --print-architecture 2>/dev/null)" || return 1
+  if [ "$actual" != "$EXPECTED" ]; then
+    echo "Architecture mismatch: target=$EXPECTED, Debian=$actual. Existing rootfs preserved."
+    return 1
+  fi
+  ok "Debian architecture verified: $actual"
 
-run_step "Update Debian and install XFCE desktop"
-debian apt-get update || { echo "Debian apt update failed."; exit 1; }
-debian env DEBIAN_FRONTEND=noninteractive apt-get upgrade -y || warn "Debian upgrade reported errors."
-install_group "XFCE and X11 desktop" xfce4 xfce4-goodies dbus-x11 dbus-x11 x11-xserver-utils xauth xfonts-base xfce4-terminal thunar thunar-volman file-roller mousepad ristretto pavucontrol
-install_group "Fonts and locale support" locales fonts-noto fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-liberation fonts-dejavu-core fonts-freefont-ttf fonts-noto-extra fonts-kacst fonts-khmeros fonts-sil-gentium
-
-run_step "Install browser, office and document tools"
-install_group "Browser and office suite" firefox-esr libreoffice libreoffice-gtk3 evince atril
-
-run_step "Install graphics, media and creative tools"
-install_group "Graphics and image tools" gimp inkscape imagemagick
-install_group "Audio and video tools" vlc ffmpeg audacity
-
-run_step "Install programming and developer toolchain"
-install_group "Build and source tools" build-essential gcc g++ make cmake pkg-config git gdb
-install_group "Python environment" python3 python3-pip python3-venv python3-dev
-install_group "Web development runtimes" php-cli php-common php-curl php-gd php-mbstring php-xml php-zip php-mysql php-sqlite3 php-intl composer nodejs npm
-install_group "Network and admin utilities" openssh-client rsync wget curl unzip zip p7zip-full htop btop tree jq net-tools dnsutils
-
-run_step "Install Apache, MariaDB and database tools"
-install_group "Web server and database" apache2 mariadb-server mariadb-client
-install_group "Database browser and PHP tooling" phpmyadmin
-
-run_step "Configure locale, desktop environment and audio"
-debian bash -lc '
-set +e
-sed -i "s/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/" /etc/locale.gen
-sed -i "s/^# *bn_BD.UTF-8 UTF-8/bn_BD.UTF-8 UTF-8/" /etc/locale.gen
-locale-gen
-fc-cache -f
-mkdir -p /tmp/runtime-root
-chmod 700 /tmp/runtime-root
-cat > /etc/profile.d/hacklab-desktop.sh <<EOF
+  run_step "Install base system, XFCE, fonts and utilities"
+  debian apt-get update || return 1
+  debian env DEBIAN_FRONTEND=noninteractive apt-get upgrade -y || warn "Debian upgrade reported errors."
+  install_group "XFCE and X11 desktop" xfce4 xfce4-goodies dbus-x11 x11-xserver-utils xauth xfonts-base xfce4-terminal thunar thunar-volman file-roller mousepad ristretto pavucontrol
+  install_group "Fonts and locale support" locales fonts-noto fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-liberation fonts-dejavu-core fonts-freefont-ttf
+  install_group "Core utilities" htop btop git curl wget nano vim less unzip zip p7zip-full tree jq net-tools dnsutils openssh-client rsync
+  configure_system
+}
+configure_system(){
+  run_step "Configure locale, desktop and audio"
+  debian bash -lc '
+  set +e
+  sed -i "s/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/" /etc/locale.gen
+  sed -i "s/^# *bn_BD.UTF-8 UTF-8/bn_BD.UTF-8 UTF-8/" /etc/locale.gen
+  locale-gen
+  fc-cache -f
+  mkdir -p /tmp/runtime-root
+  chmod 700 /tmp/runtime-root
+  cat > /etc/profile.d/hacklab-desktop.sh <<EOF
 export DISPLAY=:1
 export PULSE_SERVER=tcp:127.0.0.1:4713
 export XDG_RUNTIME_DIR=/tmp/runtime-root
 EOF
-chmod 644 /etc/profile.d/hacklab-desktop.sh
-' || warn "Some configuration commands reported errors."
-
-run_step "Start and verify services"
-debian service mariadb start || warn "MariaDB could not start automatically in PRoot; start it from the manager when needed."
-debian service apache2 start || warn "Apache could not start automatically in PRoot; start it from the manager when needed."
-if command -v pulseaudio >/dev/null 2>&1; then
-  pulseaudio --check >/dev/null 2>&1 || pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1" || warn "PulseAudio start failed."
-fi
-debian dpkg --print-architecture
-debian bash -lc 'command -v startxfce4; php -v 2>/dev/null | head -n 1; python3 --version; apache2 -v 2>/dev/null | head -n 1; mariadb --version 2>/dev/null | head -n 1'
-
-echo
-printf "%b\n" "$G━━━━━━━━ INSTALLATION FINISHED ━━━━━━━━$R"
-echo "Steps completed: $step"
-echo "Package groups with errors: $failed"
-echo "Full log: $LOG_FILE"
-echo
-warn "Install/open the Termux:X11 Android APK separately if not already installed."
-echo "To start XFCE later:"
-echo "  pulseaudio --start --exit-idle-time=-1"
-echo "  termux-x11 :1 &"
-echo "  proot-distro login debian --shared-tmp -- bash -lc 'export DISPLAY=:1 PULSE_SERVER=tcp:127.0.0.1:4713; mkdir -p /tmp/runtime-root; chmod 700 /tmp/runtime-root; dbus-launch --exit-with-session startxfce4'"
-echo
-echo "Developer: MD. SHARIFUL ISLAM | github.com/1ovimani"
+  chmod 644 /etc/profile.d/hacklab-desktop.sh
+  ' || warn "Some configuration commands reported errors."
+}
+install_apps(){
+  local choice
+  echo
+  echo "Select app groups (comma-separated numbers, e.g. 1,3,5):"
+  echo "  1) Browser + Office + PDF (Firefox ESR, LibreOffice, Evince)"
+  echo "  2) Graphics (GIMP, Inkscape, ImageMagick)"
+  echo "  3) Multimedia (VLC, FFmpeg, Audacity)"
+  echo "  4) Programming (GCC, CMake, Python, Git, GDB)"
+  echo "  5) Web development (PHP, Composer, Node.js, npm)"
+  echo "  6) Web server + database (Apache, MariaDB, phpMyAdmin)"
+  echo "  7) Extra fonts"
+  echo "  8) ALL optional app groups"
+  printf "Your selection: "; read -r choice
+  case "$choice" in
+    8|all|ALL) choice="1,2,3,4,5,6,7";;
+  esac
+  case ",$choice," in *,1,*) install_group "Browser, Office and PDF" firefox-esr libreoffice libreoffice-gtk3 evince atril;; esac
+  case ",$choice," in *,2,*) install_group "Graphics" gimp inkscape imagemagick;; esac
+  case ",$choice," in *,3,*) install_group "Multimedia" vlc ffmpeg audacity;; esac
+  case ",$choice," in *,4,*) install_group "Programming toolchain" build-essential gcc g++ make cmake pkg-config gdb python3 python3-pip python3-venv python3-dev;; esac
+  case ",$choice," in *,5,*) install_group "Web development runtimes" php-cli php-common php-curl php-gd php-mbstring php-xml php-zip php-mysql php-sqlite3 php-intl composer nodejs npm;; esac
+  case ",$choice," in *,6,*) install_group "Web server and database" apache2 mariadb-server mariadb-client phpmyadmin;; esac
+  case ",$choice," in *,7,*) install_group "Extra fonts" fonts-noto-extra fonts-kacst fonts-khmeros fonts-sil-gentium;; esac
+}
+full_apps(){
+  install_group "Browser, Office and PDF" firefox-esr libreoffice libreoffice-gtk3 evince atril
+  install_group "Graphics" gimp inkscape imagemagick
+  install_group "Multimedia" vlc ffmpeg audacity
+  install_group "Programming toolchain" build-essential gcc g++ make cmake pkg-config gdb python3 python3-pip python3-venv python3-dev
+  install_group "Web development runtimes" php-cli php-common php-curl php-gd php-mbstring php-xml php-zip php-mysql php-sqlite3 php-intl composer nodejs npm
+  install_group "Web server and database" apache2 mariadb-server mariadb-client phpmyadmin
+  install_group "Extra fonts" fonts-noto-extra fonts-kacst fonts-khmeros fonts-sil-gentium
+}
+finish(){
+  run_step "Final configuration and checks"
+  if command -v pulseaudio >/dev/null 2>&1; then
+    pulseaudio --check >/dev/null 2>&1 || pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1" || warn "PulseAudio start failed."
+  fi
+  debian dpkg --print-architecture
+  debian bash -lc 'command -v startxfce4; python3 --version 2>/dev/null; php -v 2>/dev/null | head -n 1; apache2 -v 2>/dev/null | head -n 1; mariadb --version 2>/dev/null | head -n 1'
+  echo
+  printf "%b\n" "$G━━━━━━━━ INSTALLATION FINISHED ━━━━━━━━$R"
+  echo "Package groups with errors: $failed"
+  echo "Full log: $LOG_FILE"
+  warn "Install/open the Termux:X11 Android APK separately if not already installed."
+  echo "XFCE start command:"
+  echo "  pulseaudio --start --exit-idle-time=-1"
+  echo "  termux-x11 :1 &"
+  echo "  proot-distro login debian --shared-tmp -- bash -lc 'export DISPLAY=:1 PULSE_SERVER=tcp:127.0.0.1:4713; mkdir -p /tmp/runtime-root; chmod 700 /tmp/runtime-root; dbus-launch --exit-with-session startxfce4'"
+}
+main(){
+  echo
+  echo "Choose installation mode:"
+  echo "  1) SYSTEM ONLY — Debian + XFCE + X11 + Audio + core utilities"
+  echo "  2) FULL FEATURES — System + ALL applications"
+  echo "  3) SYSTEM + CHOOSE APPS — install system, then select app groups"
+  echo "  4) APP MANAGER — add apps later to existing Debian"
+  echo "  0) Exit"
+  printf "Select mode: "; read -r mode
+  case "$mode" in
+    0) exit 0;;
+    1|2|3)
+      printf "Continue? [y/N]: "; read -r answer
+      case "$answer" in y|Y|yes|YES) ;; *) echo "Cancelled."; exit 0;; esac
+      system_setup || { echo "System installation failed. Log: $LOG_FILE"; exit 1; }
+      [ "$mode" = 2 ] && full_apps
+      [ "$mode" = 3 ] && install_apps
+      finish
+      ;;
+    4)
+      if ! proot-distro login "$DISTRO" -- /bin/true >/dev/null 2>&1; then
+        echo "Debian is not installed. Choose mode 1, 2 or 3 first."; exit 1
+      fi
+      install_apps
+      finish
+      ;;
+    *) echo "Invalid selection."; exit 1;;
+  esac
+}
+main
