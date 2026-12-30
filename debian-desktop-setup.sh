@@ -105,7 +105,7 @@ start_desktop(){
  banner
  command -v termux-x11 >/dev/null 2>&1 || { warn "termux-x11 command not found. Install the X11 APK and Termux package."; pause; return; }
  audio_start
- info "Termux:X11 display $DISPLAY_NUM চালু হচ্ছে..."
+ info "Starting Termux:X11 display $DISPLAY_NUM..."
  termux-x11 "$DISPLAY_NUM" >/dev/null 2>&1 &
  sleep 2
  debian env DISPLAY="$DISPLAY_NUM" PULSE_SERVER="$PULSE_ADDR" XDG_RUNTIME_DIR=/tmp/runtime-root \
@@ -120,12 +120,12 @@ audio_test(){ banner; audio_start; debian env PULSE_SERVER="$PULSE_ADDR" pactl i
 repair(){
  banner; debian apt-get update && debian env DEBIAN_FRONTEND=noninteractive apt-get install -f -y
  debian bash -lc 'dpkg --configure -a || true; fc-cache -f'
- ok "Repair ধাপ শেষ।"; pause
+ ok "Repair step finished."; pause
 }
 update_all(){
- banner; host_packages || warn "Termux update-এ সমস্যা হয়েছে।"
+ banner; host_packages || warn "Termux update encountered a problem."
  debian apt-get update && debian env DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
- ok "Update ধাপ শেষ।"; pause
+ ok "Update step finished."; pause
 }
 full_setup(){
  banner
@@ -134,7 +134,7 @@ full_setup(){
  printf "%b" "${WHITE}Detected: $TERMUX_ARCH / $EXPECTED_DEB_ARCH ($ARCH_BITS-bit). Continue? [y/N]: ${RESET}"
  read -r answer
  case "$answer" in y|Y|yes|YES) ;; *) info "Cancelled."; pause; return;; esac
- host_packages || { fail "Termux dependency install ব্যর্থ।"; pause; return; }
+ host_packages || { fail "Termux dependency installation failed."; pause; return; }
  debian_install || { fail "Setup did not complete. Try the Repair option."; pause; return; }
  ok "FULL SETUP COMPLETE!"
  info "The Termux:X11 Android APK must be installed separately."
@@ -161,7 +161,7 @@ main_menu(){
    7) banner; install_x11_package; pause;;
    8) banner; detect_arch || true; debian dpkg --print-architecture 2>/dev/null || true; printf "Developer: Md. Shariful Islam\n"; pause;;
    0) ok "Thanks for using HackLab!"; exit 0;;
-   *) warn "সঠিক option নির্বাচন করো।"; sleep 1;;
+   *) warn "Choose a valid option."; sleep 1;;
   esac
  done
 }
