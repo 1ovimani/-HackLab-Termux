@@ -201,56 +201,52 @@ finish(){
 main(){
   local mode
   clear 2>/dev/null || true
-  printf "%b\n" "$C"
+  printf "%b\\n" "$C"
   cat <<'BANNER'
-██╗  ██╗ █████╗  ██████╗██╗  ██╗██╗      █████╗ ██████╗
-██║  ██║██╔══██╗██╔════╝██║ ██╔╝██║     ██╔══██╗██╔══██╗
-███████║███████║██║     █████╔╝ ██║     ███████║██████╔╝
-██╔══██║██╔══██║██║     ██╔═██╗ ██║     ██╔══██║██╔══██╗
-██║  ██║██║  ██║╚██████╗██║  ██╗███████╗██║  ██║██████╔╝
-╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝
-          A - T O - Z   L I N U X   W O R K S T A T I O N
+ _   _    _    ____ _  __ _      ____  ___
+| | | |  / \\  / ___| |/ /| |    | __ )|_ _|
+| |_| | / _ \\| |   | ' / | |    |  _ \\| |
+|  _  |/ ___ \\ |___| . \\ | |___| |_) | |
+|_| |_/_/   \\_\\____|_|\\_\\_____|____/___|
+       A-TO-Z LINUX WORKSTATION
 BANNER
-  printf "%b\n" "$R"
-  printf "%b\n" "$C╔══════════════════════════════════════════════════════════════╗$R"
-  printf "%b\n" "$C║$R  $G HACKLAB PREMIUM INSTALLATION CONTROL CENTER $R          $C║$R"
-  printf "%b\n" "$C╠══════════════════════════════════════════════════════════════╣$R"
-  printf "%b\n" "$C║$R  $G[01]$R SYSTEM ONLY                                         $C║$R"
-  printf "%b\n" "$C║$R       Debian + XFCE + X11 + Audio + Core Utilities         $C║$R"
-  printf "%b\n" "$C║$R  $G[02]$R FULL FEATURES                                       $C║$R"
-  printf "%b\n" "$C║$R       System + All Applications                            $C║$R"
-  printf "%b\n" "$C║$R  $G[03]$R SYSTEM + CHOOSE APPS                                $C║$R"
-  printf "%b\n" "$C║$R       Install system, then select app categories           $C║$R"
-  printf "%b\n" "$C║$R  $G[04]$R APP CENTER                                          $C║$R"
-  printf "%b\n" "$C║$R       Add applications later to existing Debian           $C║$R"
-  printf "%b\n" "$C║$R  $RED[00]$R EXIT                                              $C║$R"
-  printf "%b\n" "$C╚══════════════════════════════════════════════════════════════╝$R"
-  printf "%b\n" "$Y Developer: MD. SHARIFUL ISLAM | HACKLAB$R"
-  printf "%b\n" "$DIM Log: $LOG_FILE$R"
-  printf "%b" "$C HACKLAB@INSTALLER >> $R"
+  printf "%b\\n" "$R"
+  printf "%b\\n" "$C┌──────────────────────────────────────┐$R"
+  printf "%b\\n" "$C│$G       HACKLAB INSTALLER MENU        $C│$R"
+  printf "%b\\n" "$C├──────────────────────────────────────┤$R"
+  printf "%b\\n" "$C│$G [01]$R SYSTEM ONLY                    $C│$R"
+  printf "%b\\n" "$C│$DIM      Debian + XFCE + X11 + Audio$R   $C│$R"
+  printf "%b\\n" "$C│$G [02]$R FULL FEATURES                  $C│$R"
+  printf "%b\\n" "$C│$DIM      System + all applications$R     $C│$R"
+  printf "%b\\n" "$C│$G [03]$R SYSTEM + CHOOSE APPS           $C│$R"
+  printf "%b\\n" "$C│$DIM      Select app groups after setup$R  $C│$R"
+  printf "%b\\n" "$C│$G [04]$R APP CENTER                     $C│$R"
+  printf "%b\\n" "$C│$DIM      Add apps to existing Debian$R    $C│$R"
+  printf "%b\\n" "$C│$RED [00]$R EXIT                          $C│$R"
+  printf "%b\\n" "$C└──────────────────────────────────────┘$R"
+  printf "%b\\n" "$Y MD. SHARIFUL ISLAM | HACKLAB$R"
+  printf "%b\\n" "$DIM Log: $LOG_FILE$R"
+  storage_panel
+  printf "%b" "$C HACKLAB >> $R"
   read -r mode
   case "$mode" in
     0|00) exit 0;;
     1|01|2|02|3|03)
-      printf "%b" "$Y Start selected installation? [y/N]: $R"; read -r answer
+      printf "%b" "$Y Continue? [y/N]: $R"; read -r answer
       case "$answer" in y|Y|yes|YES) ;; *) echo "Cancelled."; exit 0;; esac
       case "$mode" in 1|01) required=$((4*1024*1024*1024));; *) required=$((12*1024*1024*1024));; esac
-      storage_check "$required" || { warn "Installation cancelled due to storage check."; exit 0; }
+      storage_check "$required" || { warn "Cancelled: insufficient storage."; exit 0; }
       system_setup || { echo "System installation failed. Log: $LOG_FILE"; exit 1; }
       case "$mode" in 2|02) full_apps;; esac
       case "$mode" in 3|03) install_apps;; esac
-      finish
-      ;;
+      finish;;
     4|04)
       if ! proot-distro login "$DISTRO" -- /bin/true >/dev/null 2>&1; then
         echo "Debian is not installed. Run System Only first."; exit 1
       fi
       install_apps
-      finish
-      ;;
+      finish;;
     *) warn "Invalid selection."; sleep 1; main;;
   esac
 }
-
-# Launch the interactive premium installer menu.
 main
