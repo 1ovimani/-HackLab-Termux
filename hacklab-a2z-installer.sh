@@ -198,34 +198,43 @@ finish(){
   echo "  termux-x11 :1 &"
   echo "  proot-distro login debian --shared-tmp -- bash -lc 'export DISPLAY=:1 PULSE_SERVER=tcp:127.0.0.1:4713; mkdir -p /tmp/runtime-root; chmod 700 /tmp/runtime-root; dbus-launch --exit-with-session startxfce4'"
 }
+box_row(){
+  local color="$1" value="$2" inner="$3"
+  printf "%b║%b%-*.*s%b║%b\n" "$C" "$color" "$inner" "$inner" "$value" "$R" "$C"
+}
 main(){
-  local mode
+  local mode cols width inner border
   clear 2>/dev/null || true
-  printf "%b\\n" "$C"
+  cols="$(tput cols 2>/dev/null || printf '48')"
+  [[ "$cols" =~ ^[0-9]+$ ]] || cols=48
+  width=$((cols-2)); [ "$width" -gt 58 ] && width=58; [ "$width" -lt 32 ] && width=32
+  inner=$((width-2))
+  border="$(printf '%*s' "$inner" '' | tr ' ' '═')"
+  printf "%b\n" "$C"
   cat <<'BANNER'
 ██╗  ██╗ █████╗  ██████╗██╗  ██╗██╗      █████╗ ██████╗
 ██║  ██║██╔══██╗██╔════╝██║ ██╔╝██║     ██╔══██╗██╔══██╗
 ███████║███████║██║     █████╗  ██║     ███████║██████╔╝
-██╔══██║██╔══██║██║     ██╔═██╗ ██║     ██╔══██║██╔══██╗
+██╔══██║██╔══██║██║     ██║  ██╗██║     ██╔══██╗██╔══██╗
 ██║  ██║██║  ██║╚██████╗██║  ██╗███████╗██║  ██║██████╔╝
 ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝
 BANNER
-  printf "%b\\n" "$C       A - T O - Z   L I N U X   W O R K S T A T I O N$R"
-  printf "%b\\n" "$C╔══════════════════════════════════════════════════════╗$R"
-  printf "%b\\n" "$C║$G       HACKLAB PREMIUM INSTALLATION CONTROL CENTER  $C║$R"
-  printf "%b\\n" "$C╠══════════════════════════════════════════════════════╣$R"
-  printf "%b\\n" "$C║$G [01]$R SYSTEM ONLY                                     $C║$R"
-  printf "%b\\n" "$C║      Debian + XFCE + X11 + Audio + Core Utilities      $C║$R"
-  printf "%b\\n" "$C║$G [02]$R FULL FEATURES                                   $C║$R"
-  printf "%b\\n" "$C║      System + All Applications                         $C║$R"
-  printf "%b\\n" "$C║$G [03]$R SYSTEM + CHOOSE APPS                            $C║$R"
-  printf "%b\\n" "$C║      Install system, then select app categories        $C║$R"
-  printf "%b\\n" "$C║$G [04]$R APP CENTER                                      $C║$R"
-  printf "%b\\n" "$C║      Add applications later to existing Debian         $C║$R"
-  printf "%b\\n" "$C║$RED [00]$R EXIT                                          $C║$R"
-  printf "%b\\n" "$C╚══════════════════════════════════════════════════════╝$R"
-  printf "%b\\n" "$Y Developer: MD. SHARIFUL ISLAM | HACKLAB$R"
-  printf "%b\\n" "$C Log: $LOG_FILE$R"
+  printf "%b\n" "$C       A - T O - Z   L I N U X   W O R K S T A T I O N$R"
+  printf "%b\n" "$C╔\${border}╗$R"
+  box_row "$G" " HACKLAB PREMIUM INSTALLATION CONTROL CENTER" "$inner"
+  printf "%b\n" "$C╠\${border}╣$R"
+  box_row "$G" " [01] SYSTEM ONLY" "$inner"
+  box_row "$C" "      Debian + XFCE + X11 + Audio + Core Utilities" "$inner"
+  box_row "$G" " [02] FULL FEATURES" "$inner"
+  box_row "$C" "      System + All Applications" "$inner"
+  box_row "$G" " [03] SYSTEM + CHOOSE APPS" "$inner"
+  box_row "$C" "      Install system, then select app categories" "$inner"
+  box_row "$G" " [04] APP CENTER" "$inner"
+  box_row "$C" "      Add applications later to existing Debian" "$inner"
+  box_row "$RED" " [00] EXIT" "$inner"
+  printf "%b\n" "$C╚\${border}╝$R"
+  printf "%b\n" "$Y Developer: MD. SHARIFUL ISLAM | HACKLAB$R"
+  printf "%b\n" "$C Log: $LOG_FILE$R"
   storage_panel
   printf "%b" "$C HACKLAB >> $R"
   read -r mode
