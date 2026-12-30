@@ -209,7 +209,7 @@ main(){
   [[ "$cols" =~ ^[0-9]+$ ]] || cols=48
   width=$((cols-2)); [ "$width" -gt 58 ] && width=58; [ "$width" -lt 32 ] && width=32
   inner=$((width-2))
-  border="$(printf '%*s' "$inner" '' | tr ' ' '═')"
+  border=""; for ((i=0;i<inner;i++)); do border+="═"; done
   printf "%b\n" "$C"
   cat <<'BANNER'
 ██╗  ██╗ █████╗  ██████╗██╗  ██╗██╗      █████╗ ██████╗
@@ -220,9 +220,9 @@ main(){
 ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝
 BANNER
   printf "%b\n" "$C       A - T O - Z   L I N U X   W O R K S T A T I O N$R"
-  printf "%b\n" "$C╔\${border}╗$R"
+  printf "%b\n" "$C╔${border}╗$R"
   box_row "$G" " HACKLAB PREMIUM INSTALLATION CONTROL CENTER" "$inner"
-  printf "%b\n" "$C╠\${border}╣$R"
+  printf "%b\n" "$C╠${border}╣$R"
   box_row "$G" " [01] SYSTEM ONLY" "$inner"
   box_row "$C" "      Debian + XFCE + X11 + Audio + Core Utilities" "$inner"
   box_row "$G" " [02] FULL FEATURES" "$inner"
@@ -232,7 +232,7 @@ BANNER
   box_row "$G" " [04] APP CENTER" "$inner"
   box_row "$C" "      Add applications later to existing Debian" "$inner"
   box_row "$RED" " [00] EXIT" "$inner"
-  printf "%b\n" "$C╚\${border}╝$R"
+  printf "%b\n" "$C╚${border}╝$R"
   printf "%b\n" "$Y Developer: MD. SHARIFUL ISLAM | HACKLAB$R"
   printf "%b\n" "$C Log: $LOG_FILE$R"
   storage_panel
