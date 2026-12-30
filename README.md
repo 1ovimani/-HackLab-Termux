@@ -237,6 +237,43 @@ Menu থেকে **4 — Audio Connection Test** নির্বাচন ক�
 
 Audio endpoint বর্তমানে `tcp:127.0.0.1:4713`; এটি তোমার Termux-এর PulseAudio configuration-এর সঙ্গে মিলতে হবে।
 
+### দ্রুত Desktop চালু ও বন্ধ করার কমান্ড
+
+Desktop Manager একবার চালালে এটি প্রয়োজন হলে GitHub থেকে `desktop-start` ও `desktop-stop` স্ক্রিপ্ট ডাউনলোড করে `~/bin`-এ রাখে এবং নিচের শর্টকাট তৈরি করে:
+
+- `start-desktop` — PulseAudio চালু করে, Termux:X11 server চালু করে এবং Debian XFCE session শুরু করে।
+- `stop-desktop` — Debian-এর XFCE process বন্ধ করে Termux:X11 process বন্ধ করে। PulseAudio চালু রাখে।
+
+প্রথমবার Desktop Manager চালাও:
+
+```bash
+curl -fL https://raw.githubusercontent.com/1ovimani/-HackLab-Termux/main/debian-desktop-setup.sh -o ~/debian-desktop-setup.sh
+bash ~/debian-desktop-setup.sh
+```
+
+এরপর নতুন Termux session খুললে সরাসরি চালাতে পারবে:
+
+```bash
+start-desktop
+stop-desktop
+```
+
+যদি বর্তমান Termux session-এ কমান্ড না পাওয়া যায়, PATH reload করো:
+
+```bash
+export PATH="$HOME/bin:$PATH"
+source ~/.bashrc
+```
+
+**ব্যবহারের পূর্ণ ধাপ:**
+1. প্রথমে Android-এ Termux:X11 APK ইনস্টল করো এবং একবার অ্যাপটি খুলে রাখো।
+2. Termux-এ `start-desktop` চালাও। XFCE চালু হলে Termux:X11 window-তে Desktop দেখা যাবে।
+3. Desktop ব্যবহার শেষে Termux-এর shell-এ ফিরে `stop-desktop` চালাও।
+4. X11 app-এ কালো স্ক্রিন থাকলে process পরীক্ষা করো: `pgrep -a termux-x11`। বন্ধ থাকলে “X11 server process is stopped” দেখা যাবে।
+5. আবার Desktop চালাতে `start-desktop` চালাও।
+
+**নোট:** `start-desktop` চলাকালে XFCE session foreground-এ থাকে। Desktop বন্ধ করার আগে Termux-এর অন্য session/tab-এ গিয়ে `stop-desktop` চালানো সুবিধাজনক। Termux:X11 Android app window নিজে foreground-এ থাকলে Termux-এ ফেরার জন্য Android Recent Apps বা Termux notification ব্যবহার করো।
+
 ### Menu-র বাকি অপশন
 - **3:** Desktop session বন্ধ করার চেষ্টা
 - **5:** Debian package repair ও font cache refresh
