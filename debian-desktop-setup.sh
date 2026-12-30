@@ -16,27 +16,24 @@ ok(){ printf "%b\n" "${GREEN}[✓] $* ${RESET}"; }
 info(){ printf "%b\n" "${CYAN}[i] $* ${RESET}"; }
 warn(){ printf "%b\n" "${YELLOW}[!] $* ${RESET}"; }
 fail(){ printf "%b\n" "${RED}[✗] $* ${RESET}"; }
-pause(){ printf "\n%b" "${YELLOW}Enter চাপুন...${RESET}"; read -r _; }
+pause(){ printf "\n%b" "${YELLOW}Press Enter to continue...${RESET}"; read -r _; }
 banner(){
  clear 2>/dev/null || true
  printf "%b\n" "$MAGENTA"
  cat <<'ART'
-+--------------------------------------------------+
-|                                                  |
-|  H   H   AAAAA   CCCCC  K   K  L      AAAAA  B   |
-|  H   H   A   A  C      K  K   L      A   A  B   |
-|  HHHHH   AAAAA  C      KKK    L      AAAAA  BBB |
-|  H   H   A   A  C      K  K   L      A   A  B   |
-|  H   H   A   A   CCCCC K   K  LLLLL  A   A  BBB |
-|                                                  |
-|              DEBIAN DESKTOP EDITION              |
-+--------------------------------------------------+
+ █   █  █████  █████  █   █  █      █████  █████
+ █   █  █   █  █      █  █   █      █   █  █   █
+ █████  █████  █      ███    █      █████  █████
+ █   █  █   █  █      █  █   █      █   █  █  █
+ █   █  █   █  █████  █   █  █████  █   █  █   █
+
+             DEBIAN DESKTOP EDITION
 ART
  printf "%b\n" "${RESET}${WHITE}Developer: Md. Shariful Islam | HackLab${RESET}"
  line
 }
 need_termux(){
- [ -d /data/data/com.termux/files/usr ] || { fail "Termux-এর ভিতরে চালাও।"; exit 1; }
+ [ -d /data/data/com.termux/files/usr ] || { fail "Run this script inside Termux."; exit 1; }
 }
 detect_arch(){
  TERMUX_ARCH="$(dpkg --print-architecture 2>/dev/null || uname -m)"
@@ -55,19 +52,19 @@ verify_debian_arch(){
  info "Debian architecture: $DEB_ARCH"
  if [ "$DEB_ARCH" != "$EXPECTED_DEB_ARCH" ]; then
   fail "Architecture mismatch! Termux=$EXPECTED_DEB_ARCH, Debian=$DEB_ARCH"
-  warn "এই Debian rootfs মুছে না ফেলে আগে architecture mismatch সমাধান করো।"
+  warn "Do not delete the Debian rootfs. Resolve the architecture mismatch first."
   return 1
  fi
  ok "Architecture verified: $DEB_ARCH ($ARCH_BITS-bit)"
 }
 host_packages(){
- info "Termux packages প্রস্তুত..."
+ info "Preparing Termux packages..."
  pkg update -y && pkg install -y proot-distro pulseaudio termux-tools wget curl nano
 }
 install_x11_package(){
- info "Termux:X11 package ইনস্টল..."
+ info "Installing Termux:X11 package..."
  pkg install -y x11-repo && pkg install -y termux-x11-nightly || {
-  warn "Termux:X11 Android APK আলাদাভাবে ইনস্টল করতে হবে।"; return 1;
+  warn "Install the Termux:X11 Android APK separately."; return 1;
  }
 }
 install_optional(){
@@ -76,15 +73,15 @@ install_optional(){
  done
 }
 debian_install(){
- info "Debian 12 rootfs প্রস্তুত..."
+ info "Preparing Debian 12 rootfs..."
  if ! proot-distro list 2>/dev/null | grep -qi debian; then
   proot-distro install debian || return 1
  fi
  verify_debian_arch || return 1
  debian apt-get update || return 1
- info "Core XFCE, audio ও fonts install হচ্ছে..."
+ info "Installing core XFCE, audio and fonts..."
  debian env DEBIAN_FRONTEND=noninteractive apt-get install -y   xfce4 xfce4-goodies dbus-x11 x11-xserver-utils xauth xfonts-base   pulseaudio pulseaudio-utils pavucontrol locales   fonts-noto fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji   fonts-liberation fonts-dejavu-core fonts-freefont-ttf || return 1
- info "Optional apps ও utilities architecture অনুযায়ী একে একে install হচ্ছে..."
+ info "Installing optional apps and utilities one by one..."
  install_optional firefox-esr thunar thunar-volman file-roller mousepad ristretto \
   xfce4-terminal htop btop git curl wget nano vim less unzip zip p7zip-full \
   build-essential python3 python3-pip python3-venv php-cli python-is-python3 \
@@ -96,17 +93,17 @@ export PULSE_SERVER=tcp:127.0.0.1:4713
 export XDG_RUNTIME_DIR=/tmp/runtime-root
 EOF
 chmod 644 /etc/profile.d/hacklab-desktop.sh"
- ok "Debian Desktop package setup সম্পন্ন।"
+ ok "Debian Desktop package setup completed."
 }
 audio_start(){
  if command -v pulseaudio >/dev/null 2>&1; then
   pulseaudio --check >/dev/null 2>&1 || pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1" >/dev/null 2>&1
-  ok "PulseAudio চালুর চেষ্টা করা হয়েছে।"
- else warn "Termux pulseaudio নেই।"; fi
+  ok "Attempted to start PulseAudio."
+ else warn "Termux PulseAudio is not installed."; fi
 }
 start_desktop(){
  banner
- command -v termux-x11 >/dev/null 2>&1 || { warn "termux-x11 command নেই; X11 APK ও package install করো।"; pause; return; }
+ command -v termux-x11 >/dev/null 2>&1 || { warn "termux-x11 command not found. Install the X11 APK and Termux package."; pause; return; }
  audio_start
  info "Termux:X11 display $DISPLAY_NUM চালু হচ্ছে..."
  termux-x11 "$DISPLAY_NUM" >/dev/null 2>&1 &
@@ -117,9 +114,9 @@ start_desktop(){
 stop_desktop(){
  pkill -f 'startxfce4|xfce4-session' 2>/dev/null || true
  pkill -f 'termux-x11 :1' 2>/dev/null || true
- ok "Desktop বন্ধ করার command পাঠানো হয়েছে।"
+ ok "Desktop stop command sent."
 }
-audio_test(){ banner; audio_start; debian env PULSE_SERVER="$PULSE_ADDR" pactl info || warn "Audio connection হয়নি।"; pause; }
+audio_test(){ banner; audio_start; debian env PULSE_SERVER="$PULSE_ADDR" pactl info || warn "Audio connection failed."; pause; }
 repair(){
  banner; debian apt-get update && debian env DEBIAN_FRONTEND=noninteractive apt-get install -f -y
  debian bash -lc 'dpkg --configure -a || true; fc-cache -f'
@@ -133,14 +130,14 @@ update_all(){
 full_setup(){
  banner
  detect_arch || { pause; return; }
- warn "কয়েক GB storage ও ইন্টারনেট প্রয়োজন হতে পারে।"
+ warn "Several GB of free storage and an internet connection may be required."
  printf "%b" "${WHITE}Detected: $TERMUX_ARCH / $EXPECTED_DEB_ARCH ($ARCH_BITS-bit). Continue? [y/N]: ${RESET}"
  read -r answer
- case "$answer" in y|Y|yes|YES) ;; *) info "বাতিল।"; pause; return;; esac
+ case "$answer" in y|Y|yes|YES) ;; *) info "Cancelled."; pause; return;; esac
  host_packages || { fail "Termux dependency install ব্যর্থ।"; pause; return; }
- debian_install || { fail "Setup সম্পূর্ণ হয়নি। Repair অপশন চালাও।"; pause; return; }
+ debian_install || { fail "Setup did not complete. Try the Repair option."; pause; return; }
  ok "FULL SETUP COMPLETE!"
- info "Termux:X11 Android APK আলাদাভাবে ইনস্টল থাকতে হবে।"
+ info "The Termux:X11 Android APK must be installed separately."
  pause
 }
 main_menu(){
@@ -163,7 +160,7 @@ main_menu(){
    4) audio_test;; 5) repair;; 6) update_all;;
    7) banner; install_x11_package; pause;;
    8) banner; detect_arch || true; debian dpkg --print-architecture 2>/dev/null || true; printf "Developer: Md. Shariful Islam\n"; pause;;
-   0) ok "HackLab-এর সঙ্গে থাকার জন্য ধন্যবাদ!"; exit 0;;
+   0) ok "Thanks for using HackLab!"; exit 0;;
    *) warn "সঠিক option নির্বাচন করো।"; sleep 1;;
   esac
  done
