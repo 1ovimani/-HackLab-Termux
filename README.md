@@ -239,6 +239,9 @@ Audio endpoint বর্তমানে `tcp:127.0.0.1:4713`; এটি তো�
 
 ### দ্রুত Desktop চালু ও বন্ধ করার কমান্ড
 
+**স্বয়ংক্রিয় ইনস্টল:** HACKLAB A-to-Z Installer-এর System Only, Full Features, System + Choose Apps অথবা App Center—যেকোনো সফল installation flow-এর শেষ ধাপে `start-desktop` ও `stop-desktop` কমান্ড স্বয়ংক্রিয়ভাবে `~/bin`-এ ইনস্টল হবে। আলাদা করে shortcut setup command চালাতে হবে না। Installer শেষে Desktop Manager চালু হওয়ার আগেই এই কমান্ডগুলো প্রস্তুত হয়ে যাবে।
+
+
 Desktop Manager একবার চালালে এটি প্রয়োজন হলে GitHub থেকে `desktop-start` ও `desktop-stop` স্ক্রিপ্ট ডাউনলোড করে `~/bin`-এ রাখে এবং নিচের শর্টকাট তৈরি করে:
 
 - `start-desktop` — PulseAudio চালু করে, Termux:X11 server চালু করে এবং Debian XFCE session শুরু করে।
