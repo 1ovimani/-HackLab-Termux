@@ -203,27 +203,26 @@ main(){
   clear 2>/dev/null || true
   printf "%b\\n" "$C"
   cat <<'BANNER'
- _   _    _    ____ _  __ _        ____
-| | | |  / \\  / ___| |/ /| |      | __ ) 
-| |_| | / _ \\| |   | ' / | |      |  _ \\
-|  _  |/ ___ \\ |___| . \\ | |___  | |_) |
-|_| |_/_/   \\_\\____|_|\\_\\_____| |____/
+ _   _    _    ____ _  __ _        _      ____  _____
+| | | |  / \\  / ___| |/ /| |      / \\    | __ )|  ___|
+| |_| | / _ \\| |   | ' / | |     / _ \\   |  _ \\| |_
+|  _  |/ ___ \\ |___| . \\ | |___ / ___ \\  | |_) |  _|
+|_| |_/_/   \\_\\____|_|\\_\\_____/_/   \\_\\ |____/|_|
 BANNER
-  printf "%b\\n" "$R"
-  printf "%b\\n" "$C      A - T O - Z   L I N U X   W O R K S T A T I O N$R"
-  printf "%b\\n" "$C╔════════════════════════════════════════════════════════════╗$R"
-  printf "%b\\n" "$C║$G       HACKLAB PREMIUM INSTALLATION CONTROL CENTER        $C║$R"
-  printf "%b\\n" "$C╠════════════════════════════════════════════════════════════╣$R"
-  printf "%b\\n" "$C║$G [01]$R SYSTEM ONLY                                         $C║$R"
-  printf "%b\\n" "$C║      Debian + XFCE + X11 + Audio + Core Utilities          $C║$R"
-  printf "%b\\n" "$C║$G [02]$R FULL FEATURES                                       $C║$R"
-  printf "%b\\n" "$C║      System + All Applications                             $C║$R"
-  printf "%b\\n" "$C║$G [03]$R SYSTEM + CHOOSE APPS                                $C║$R"
-  printf "%b\\n" "$C║      Install system, then select app categories            $C║$R"
-  printf "%b\\n" "$C║$G [04]$R APP CENTER                                          $C║$R"
-  printf "%b\\n" "$C║      Add applications later to existing Debian             $C║$R"
-  printf "%b\\n" "$C║$RED [00]$R EXIT                                              $C║$R"
-  printf "%b\\n" "$C╚════════════════════════════════════════════════════════════╝$R"
+  printf "%b\\n" "$C       A - T O - Z   L I N U X   W O R K S T A T I O N$R"
+  printf "%b\\n" "$C╔══════════════════════════════════════════════════════╗$R"
+  printf "%b\\n" "$C║$G       HACKLAB PREMIUM INSTALLATION CONTROL CENTER  $C║$R"
+  printf "%b\\n" "$C╠══════════════════════════════════════════════════════╣$R"
+  printf "%b\\n" "$C║$G [01]$R SYSTEM ONLY                                     $C║$R"
+  printf "%b\\n" "$C║      Debian + XFCE + X11 + Audio + Core Utilities      $C║$R"
+  printf "%b\\n" "$C║$G [02]$R FULL FEATURES                                   $C║$R"
+  printf "%b\\n" "$C║      System + All Applications                         $C║$R"
+  printf "%b\\n" "$C║$G [03]$R SYSTEM + CHOOSE APPS                            $C║$R"
+  printf "%b\\n" "$C║      Install system, then select app categories        $C║$R"
+  printf "%b\\n" "$C║$G [04]$R APP CENTER                                      $C║$R"
+  printf "%b\\n" "$C║      Add applications later to existing Debian         $C║$R"
+  printf "%b\\n" "$C║$RED [00]$R EXIT                                          $C║$R"
+  printf "%b\\n" "$C╚══════════════════════════════════════════════════════╝$R"
   printf "%b\\n" "$Y Developer: MD. SHARIFUL ISLAM | HACKLAB$R"
   printf "%b\\n" "$C Log: $LOG_FILE$R"
   storage_panel
