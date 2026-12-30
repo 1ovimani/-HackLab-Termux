@@ -166,11 +166,28 @@ Installer Root Access চায় না, ব্যক্তিগত ফাইল
 
 ---
 
-## Debian Desktop Setup
+## Debian Desktop Setup — বাংলা সম্পূর্ণ টিউটোরিয়াল
 
-A single interactive Termux script to install and manage a Debian XFCE desktop with audio support, fonts, Firefox ESR and common utilities.
+এই স্ক্রিপ্টটি Termux-এর architecture শনাক্ত করে উপযুক্ত Debian architecture যাচাই করে তারপর Desktop packages ইনস্টল করে। আগে থেকে Debian থাকলে সেটি নতুন করে ইনস্টল বা মুছে ফেলার চেষ্টা করে না। Architecture mismatch হলে package install বন্ধ করে দেয়।
 
-### Quick start
+### কী কী ইনস্টল হবে
+- XFCE4 Desktop ও XFCE utilities
+- PulseAudio client/server tools ও volume control
+- বাংলা/ইংরেজি এবং Noto, emoji, CJK-সহ প্রয়োজনীয় font packages
+- Locale generation ও font cache
+- Firefox ESR (যদি architecture/repository-তে পাওয়া যায়)
+- Thunar file manager, Mousepad editor, terminal, archive tools
+- Git, Python, PHP, build tools এবং system utilities (যেগুলো Debian repository-তে পাওয়া যায়)
+
+### ধাপ ১ — আগে প্রয়োজনীয় জিনিস প্রস্তুত করো
+1. Termux আপডেটেড রাখো এবং ইন্টারনেট সংযোগ চালু রাখো।
+2. কয়েক GB ফাঁকা storage রাখো; package download-এর জন্যও ডেটা লাগবে।
+3. Termux:X11 Android APK ইনস্টল করো: [Termux:X11 Releases](https://github.com/termux/termux-x11/releases)।
+4. Termux-এর ভিতরে script চালিয়ে Termux-side X11 package ইনস্টল করার সুযোগ আছে (Menu option 7)।
+5. Termux ও Termux:X11 একই/সামঞ্জস্যপূর্ণ trusted source থেকে ইনস্টল করা ভালো।
+
+### ধাপ ২ — স্ক্রিপ্ট ডাউনলোড ও চালাও
+Termux-এ একে একে চালাও:
 
 ```bash
 pkg update -y
@@ -179,11 +196,67 @@ curl -fsSL https://raw.githubusercontent.com/1ovimani/-HackLab-Termux/main/debia
 bash debian-desktop-setup.sh
 ```
 
-Choose **1** for the guided full setup. After installation, choose **2** to start XFCE Desktop and audio.
+### ধাপ ৩ — Architecture শনাক্তকরণ
+Main Menu থেকে **1 — Full Auto Debian Desktop Setup** নির্বাচন করো। স্ক্রিপ্ট:
+1. Termux-এর package architecture শনাক্ত করবে (যেমন arm বা aarch64)।
+2. সেটির জন্য উপযুক্ত Debian architecture নির্ধারণ করবে (যেমন armhf বা arm64)।
+3. Debian আগে থেকে থাকলে তার architecture পরীক্ষা করবে।
+4. মিল থাকলেই setup চালাবে; mismatch হলে থামবে, existing Debian মুছবে না।
 
-**Important:** Install the Android **Termux:X11 app** separately from its official project/release source. The script can install the Termux-side package, but cannot silently install the Android APK. Keep Termux and Termux:X11 from compatible sources. Audio uses the default local PulseAudio TCP endpoint `127.0.0.1:4713`.
+Architecture নিজে যাচাই করতে:
 
-The script detects the Termux CPU architecture and selects the matching Debian architecture (for example, ARM64/arm64 or 32-bit ARM/armhf). It then verifies the installed Debian architecture before installing packages. Optional apps are installed individually, so packages unavailable on a particular architecture can be skipped without stopping the core desktop setup. It targets Termux with `proot-distro` and Debian (normally Debian 12), and does not require root.
+```bash
+dpkg --print-architecture
+proot-distro login debian -- dpkg --print-architecture
+```
+
+দুটি output আলাদা হলে নিজে থেকে Debian মুছে/reinstall করবে না; আগে সাহায্য নাও।
+
+### ধাপ ৪ — Full setup চালাও
+স্ক্রিপ্টের confirmation-এ `y` লিখে Enter চাপো। Termux packages, Debian package lists, XFCE, audio tools, fonts ও optional utilities ইনস্টল হবে। ইনস্টলেশনে সময় লাগতে পারে। ফোনের battery/thermal অবস্থা খেয়াল রাখো এবং মাঝপথে Termux force-stop কোরো না।
+
+### ধাপ ৫ — Desktop চালু করো
+1. Android-এ **Termux:X11** অ্যাপ খুলে রাখো।
+2. Termux-এ setup script আবার চালাও:
+
+```bash
+bash ~/debian-desktop-setup.sh
+```
+
+3. Menu থেকে **2 — Start XFCE Desktop + Audio** নির্বাচন করো।
+4. XFCE Desktop Termux:X11 window-তে দেখা উচিত।
+
+### ধাপ ৬ — Audio পরীক্ষা
+Menu থেকে **4 — Audio Connection Test** নির্বাচন করো। Audio server connect না হলে:
+- Termux-এ PulseAudio package আছে কি না নিশ্চিত করো।
+- Termux:X11 ও Termux session চালু আছে কি না দেখো।
+- স্ক্রিপ্টের audio test আবার চালাও।
+
+Audio endpoint বর্তমানে `tcp:127.0.0.1:4713`; এটি তোমার Termux-এর PulseAudio configuration-এর সঙ্গে মিলতে হবে।
+
+### Menu-র বাকি অপশন
+- **3:** Desktop session বন্ধ করার চেষ্টা
+- **5:** Debian package repair ও font cache refresh
+- **6:** Termux এবং Debian package update
+- **7:** Termux-side X11 package install/update
+- **8:** Architecture ও setup তথ্য দেখা
+- **0:** Exit
+
+### সমস্যা সমাধান
+- **X11 window আসে না:** Termux:X11 APK ইনস্টল আছে কি না, Termux-side package ইনস্টল হয়েছে কি না এবং Android app চালু আছে কি না দেখো।
+- **Architecture mismatch:** কোনো Debian folder মুছবে না। দুই architecture output সংগ্রহ করে আগে যাচাই করো।
+- **Package unavailable:** কিছু optional package architecture বা Debian mirror অনুযায়ী নাও থাকতে পারে; স্ক্রিপ্ট সেগুলো আলাদাভাবে skip করে।
+- **Audio নেই:** Menu option 4 চালিয়ে output দেখো এবং PulseAudio endpoint যাচাই করো।
+- **ইনস্টল মাঝপথে থেমে গেছে:** Menu option 5 দিয়ে repair চেষ্টা করো; তারপর option 6 দিয়ে update করো।
+
+### গুরুত্বপূর্ণ সীমাবদ্ধতা ও নিরাপত্তা
+- এটি proot-distro Debian desktop; পূর্ণ VM বা native Linux install নয়।
+- Root access প্রয়োজন হয় না। Android APK ইনস্টল ও X11 permission-এর কাজ ব্যবহারকারীকে করতে হবে।
+- Debian package install/update existing Debian system-এ পরিবর্তন আনে। আগে গুরুত্বপূর্ণ ফাইলের backup রাখো।
+- Architecture detection Termux userland-এর package architecture ব্যবহার করে; শুধু ফোনের CPU capability নয়। 64-bit CPU-তে 32-bit Termux থাকলে স্ক্রিপ্ট Termux-এর 32-bit environment অনুযায়ী Debian বেছে নেবে।
+- Script-এর প্রতিটি package সব architecture-এ পাওয়া যাবে—এমন নিশ্চয়তা নেই। Optional package না পাওয়া গেলে skip হতে পারে।
+- স্ক্রিপ্টটি তোমার নির্দিষ্ট ফোনে end-to-end পরীক্ষা করা হয়নি; সমস্যা হলে error output সংরক্ষণ করে জানাও।
+
 
 ## Project
 Maintainer: [@1ovimani](https://github.com/1ovimani)  
