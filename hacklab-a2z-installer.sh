@@ -89,22 +89,6 @@ install_group(){
     failed=$((failed+1))
   fi
 }
-need_termux
-clear 2>/dev/null || true
-printf "%b\n" "$C"
-cat <<'ART'
- _   _    _    ____ _  __ _        _
-| | | |  / \  / ___| |/ /| |      / \
-| |_| | / _ \| |   | ' / | |     / _ \
-|  _  |/ ___ \ |___| . \ | |___ / ___ \
-|_| |_/_/   \_\____|_|\_\|_____/_/   \_\
-       A-to-Z LINUX WORKSTATION INSTALLER
-ART
-printf "%b\n" "$R"
-echo "Developer: MD. SHARIFUL ISLAM | HACKLAB"
-echo "Log file: $LOG_FILE"
-  storage_panel
-
 system_setup(){
   run_step "Detect architecture and prepare Termux"
   storage_panel
@@ -267,3 +251,6 @@ BANNER
     *) warn "Invalid selection."; sleep 1; main;;
   esac
 }
+
+# Launch the interactive premium installer menu.
+main
