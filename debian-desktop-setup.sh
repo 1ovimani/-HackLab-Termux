@@ -74,9 +74,10 @@ detect_arch(){
 }
 
 debian(){ proot-distro login "$DISTRO" --shared-tmp -- "$@"; }
+# Detect the container by attempting a harmless command inside it.
+# This avoids grep/BusyBox formatting differences in "proot-distro list".
 debian_exists(){
-    proot-distro list 2>/dev/null |
-        grep -Eq '\*[[:space:]]*debian([[:space:]]|$)'
+    proot-distro login "$DISTRO" -- /bin/true >/dev/null 2>&1
 }
 debian_ready(){
     debian_exists || return 1
