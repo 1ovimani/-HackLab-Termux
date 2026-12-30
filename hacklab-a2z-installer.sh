@@ -124,27 +124,33 @@ EOF
 }
 install_apps(){
   local choice
-  echo
-  echo "Select app groups (comma-separated numbers, e.g. 1,3,5):"
-  echo "  1) Browser + Office + PDF (Firefox ESR, LibreOffice, Evince)"
-  echo "  2) Graphics (GIMP, Inkscape, ImageMagick)"
-  echo "  3) Multimedia (VLC, FFmpeg, Audacity)"
-  echo "  4) Programming (GCC, CMake, Python, Git, GDB)"
-  echo "  5) Web development (PHP, Composer, Node.js, npm)"
-  echo "  6) Web server + database (Apache, MariaDB, phpMyAdmin)"
-  echo "  7) Extra fonts"
-  echo "  8) ALL optional app groups"
-  printf "Your selection: "; read -r choice
-  case "$choice" in
-    8|all|ALL) choice="1,2,3,4,5,6,7";;
-  esac
-  case ",$choice," in *,1,*) install_group "Browser, Office and PDF" firefox-esr libreoffice libreoffice-gtk3 evince atril;; esac
-  case ",$choice," in *,2,*) install_group "Graphics" gimp inkscape imagemagick;; esac
-  case ",$choice," in *,3,*) install_group "Multimedia" vlc ffmpeg audacity;; esac
-  case ",$choice," in *,4,*) install_group "Programming toolchain" build-essential gcc g++ make cmake pkg-config gdb python3 python3-pip python3-venv python3-dev;; esac
-  case ",$choice," in *,5,*) install_group "Web development runtimes" php-cli php-common php-curl php-gd php-mbstring php-xml php-zip php-mysql php-sqlite3 php-intl composer nodejs npm;; esac
-  case ",$choice," in *,6,*) install_group "Web server and database" apache2 mariadb-server mariadb-client phpmyadmin;; esac
-  case ",$choice," in *,7,*) install_group "Extra fonts" fonts-noto-extra fonts-kacst fonts-khmeros fonts-sil-gentium;; esac
+  clear 2>/dev/null || true
+  printf "%b\\n" "$C"
+  cat <<'APP'
+╔══════════════════════════════════════════════════════════════╗
+║                    HACKLAB APP CENTER                       ║
+╠══════════════════════════════════════════════════════════════╣
+║  [01] Browser, Office & PDF                                 ║
+║  [02] Graphics: GIMP, Inkscape, ImageMagick                 ║
+║  [03] Multimedia: VLC, FFmpeg, Audacity                     ║
+║  [04] Programming: GCC, CMake, Python, GDB                  ║
+║  [05] Web Development: PHP, Composer, Node.js               ║
+║  [06] Web Server: Apache, MariaDB, phpMyAdmin               ║
+║  [07] Extra Fonts                                           ║
+║  [08] Install ALL App Groups                                ║
+║  [00] Back / Skip                                           ║
+╚══════════════════════════════════════════════════════════════╝
+APP
+  printf "%b" "$Y Select groups (comma separated, e.g. 01,03,05): $R"
+  read -r choice
+  case "$choice" in 8|08|all|ALL) choice="01,02,03,04,05,06,07";; 0|00|"") return 0;; esac
+  case ",$choice," in *,01,*) install_group "Browser, Office and PDF" firefox-esr libreoffice libreoffice-gtk3 evince atril;; esac
+  case ",$choice," in *,02,*) install_group "Graphics" gimp inkscape imagemagick;; esac
+  case ",$choice," in *,03,*) install_group "Multimedia" vlc ffmpeg audacity;; esac
+  case ",$choice," in *,04,*) install_group "Programming toolchain" build-essential gcc g++ make cmake pkg-config gdb python3 python3-pip python3-venv python3-dev;; esac
+  case ",$choice," in *,05,*) install_group "Web development runtimes" php-cli php-common php-curl php-gd php-mbstring php-xml php-zip php-mysql php-sqlite3 php-intl composer nodejs npm;; esac
+  case ",$choice," in *,06,*) install_group "Web server and database" apache2 mariadb-server mariadb-client phpmyadmin;; esac
+  case ",$choice," in *,07,*) install_group "Extra fonts" fonts-noto-extra fonts-kacst fonts-khmeros fonts-sil-gentium;; esac
 }
 full_apps(){
   install_group "Browser, Office and PDF" firefox-esr libreoffice libreoffice-gtk3 evince atril
@@ -173,32 +179,53 @@ finish(){
   echo "  proot-distro login debian --shared-tmp -- bash -lc 'export DISPLAY=:1 PULSE_SERVER=tcp:127.0.0.1:4713; mkdir -p /tmp/runtime-root; chmod 700 /tmp/runtime-root; dbus-launch --exit-with-session startxfce4'"
 }
 main(){
-  echo
-  echo "Choose installation mode:"
-  echo "  1) SYSTEM ONLY — Debian + XFCE + X11 + Audio + core utilities"
-  echo "  2) FULL FEATURES — System + ALL applications"
-  echo "  3) SYSTEM + CHOOSE APPS — install system, then select app groups"
-  echo "  4) APP MANAGER — add apps later to existing Debian"
-  echo "  0) Exit"
-  printf "Select mode: "; read -r mode
+  local mode
+  clear 2>/dev/null || true
+  printf "%b\\n" "$C"
+  cat <<'BANNER'
+██╗  ██╗ █████╗  ██████╗██╗  ██╗██╗      █████╗ ██████╗
+██║  ██║██╔══██╗██╔════╝██║ ██╔╝██║     ██╔══██╗██╔══██╗
+███████║███████║██║     █████╔╝ ██║     ███████║██████╔╝
+██╔══██║██╔══██║██║     ██╔═██╗ ██║     ██╔══██║██╔══██╗
+██║  ██║██║  ██║╚██████╗██║  ██╗███████╗██║  ██║██████╔╝
+╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝
+          A - T O - Z   L I N U X   W O R K S T A T I O N
+BANNER
+  printf "%b\\n" "$R"
+  printf "%b\\n" "$C╔══════════════════════════════════════════════════════════════╗$R"
+  printf "%b\\n" "$C║$R  $G HACKLAB PREMIUM INSTALLATION CONTROL CENTER $R          $C║$R"
+  printf "%b\\n" "$C╠══════════════════════════════════════════════════════════════╣$R"
+  printf "%b\\n" "$C║$R  $G[01]$R SYSTEM ONLY                                         $C║$R"
+  printf "%b\\n" "$C║$R       Debian + XFCE + X11 + Audio + Core Utilities         $C║$R"
+  printf "%b\\n" "$C║$R  $G[02]$R FULL FEATURES                                       $C║$R"
+  printf "%b\\n" "$C║$R       System + All Applications                            $C║$R"
+  printf "%b\\n" "$C║$R  $G[03]$R SYSTEM + CHOOSE APPS                                $C║$R"
+  printf "%b\\n" "$C║$R       Install system, then select app categories           $C║$R"
+  printf "%b\\n" "$C║$R  $G[04]$R APP CENTER                                          $C║$R"
+  printf "%b\\n" "$C║$R       Add applications later to existing Debian           $C║$R"
+  printf "%b\\n" "$C║$R  $RED[00]$R EXIT                                              $C║$R"
+  printf "%b\\n" "$C╚══════════════════════════════════════════════════════════════╝$R"
+  printf "%b\\n" "$Y Developer: MD. SHARIFUL ISLAM | HACKLAB$R"
+  printf "%b\\n' "$DIM Log: $LOG_FILE$R"
+  printf "%b" "$C HACKLAB@INSTALLER >> $R"
+  read -r mode
   case "$mode" in
-    0) exit 0;;
-    1|2|3)
-      printf "Continue? [y/N]: "; read -r answer
+    0|00) exit 0;;
+    1|01|2|02|3|03)
+      printf "%b" "$Y Start selected installation? [y/N]: $R"; read -r answer
       case "$answer" in y|Y|yes|YES) ;; *) echo "Cancelled."; exit 0;; esac
       system_setup || { echo "System installation failed. Log: $LOG_FILE"; exit 1; }
-      [ "$mode" = 2 ] && full_apps
-      [ "$mode" = 3 ] && install_apps
+      [ "$mode" = 2 ] || [ "$mode" = 02 ] && full_apps
+      [ "$mode" = 3 ] || [ "$mode" = 03 ] && install_apps
       finish
       ;;
-    4)
+    4|04)
       if ! proot-distro login "$DISTRO" -- /bin/true >/dev/null 2>&1; then
-        echo "Debian is not installed. Choose mode 1, 2 or 3 first."; exit 1
+        echo "Debian is not installed. Run System Only first."; exit 1
       fi
       install_apps
       finish
       ;;
-    *) echo "Invalid selection."; exit 1;;
+    *) warn "Invalid selection."; sleep 1; main;;
   esac
 }
-main
