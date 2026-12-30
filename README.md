@@ -178,6 +178,8 @@ Repository: https://github.com/1ovimani/-HackLab-Termux
 - **GitHub:** https://github.com/1ovimani
 - **YouTube:** https://youtube.com/@kheyatori-2151
 - **Telegram:** https://t.me/msi_bg
+- **Facebook:** https://www.facebook.com/ras.sharif
+- **TikTok:** https://www.tiktok.com/@1ovimani
 - **Project Repository:** https://github.com/1ovimani/-HackLab-Termux
 
 ### বাংলা — ডেভেলপার ও যোগাযোগ
