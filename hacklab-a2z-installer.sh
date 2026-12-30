@@ -16,7 +16,7 @@ mkdir -p "$LOG_DIR"
 LOG_FILE="$LOG_DIR/install-$(date +%Y%m%d-%H%M%S).log"
 exec > >(tee -a "$LOG_FILE") 2>&1
 
-R='\033[0m'; G='\033[1;32m'; Y='\033[1;33m'; C='\033[1;36m'; RED='\033[1;31m'
+R='\033[0m'; G='\033[1;32m'; Y='\033[1;33m'; C='\033[1;36m'; RED='\033[1;31m'; DIM='\033[2m'
 step=0; failed=0; skipped=0
 say(){ printf "%b\n" "$C[HACKLAB]$R $*"; }
 ok(){ printf "%b\n" "$G[ OK ]$R $*"; }
