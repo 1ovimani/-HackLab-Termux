@@ -166,6 +166,25 @@ Installer Root Access চায় না, ব্যক্তিগত ফাইল
 
 ---
 
+## Debian Desktop Setup
+
+A single interactive Termux script to install and manage a Debian XFCE desktop with audio support, fonts, Firefox ESR and common utilities.
+
+### Quick start
+
+```bash
+pkg update -y
+pkg install -y curl
+curl -fsSL https://raw.githubusercontent.com/1ovimani/-HackLab-Termux/main/debian-desktop-setup.sh -o debian-desktop-setup.sh
+bash debian-desktop-setup.sh
+```
+
+Choose **1** for the guided full setup. After installation, choose **2** to start XFCE Desktop and audio.
+
+**Important:** Install the Android **Termux:X11 app** separately from its official project/release source. The script can install the Termux-side package, but cannot silently install the Android APK. Keep Termux and Termux:X11 from compatible sources. Audio uses the default local PulseAudio TCP endpoint `127.0.0.1:4713`.
+
+The script targets Termux with `proot-distro` and Debian (normally Debian 12). It does not require root. Package availability can vary by CPU architecture and Debian mirror; optional utility packages may be skipped if unavailable.
+
 ## Project
 Maintainer: [@1ovimani](https://github.com/1ovimani)  
 Repository: https://github.com/1ovimani/-HackLab-Termux
