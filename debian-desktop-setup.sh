@@ -60,6 +60,24 @@ need_termux(){
     fi
 }
 
+install_desktop_shortcuts(){
+    mkdir -p "$HOME/bin"
+    local base="https://raw.githubusercontent.com/1ovimani/-HackLab-Termux/main"
+    if [ ! -x "$HOME/bin/desktop-start" ]; then
+        curl -fsSL "$base/desktop-start" -o "$HOME/bin/desktop-start" 2>/dev/null || warning "Could not download desktop-start."
+        chmod +x "$HOME/bin/desktop-start" 2>/dev/null || true
+    fi
+    if [ ! -x "$HOME/bin/desktop-stop" ]; then
+        curl -fsSL "$base/desktop-stop" -o "$HOME/bin/desktop-stop" 2>/dev/null || warning "Could not download desktop-stop."
+        chmod +x "$HOME/bin/desktop-stop" 2>/dev/null || true
+    fi
+    if [ -x "$HOME/bin/desktop-start" ]; then ln -sf "$HOME/bin/desktop-start" "$HOME/bin/start-desktop"; fi
+    if [ -x "$HOME/bin/desktop-stop" ]; then ln -sf "$HOME/bin/desktop-stop" "$HOME/bin/stop-desktop"; fi
+    if ! grep -qxF 'export PATH="$HOME/bin:$PATH"' "$HOME/.bashrc" 2>/dev/null; then
+        printf '\nexport PATH="$HOME/bin:$PATH"\n' >> "$HOME/.bashrc"
+    fi
+}
+
 detect_arch(){
     TERMUX_ARCH="$(dpkg --print-architecture 2>/dev/null || uname -m)"
     case "$TERMUX_ARCH" in
@@ -381,6 +399,7 @@ setup_status(){
 
 main_menu(){
     need_termux
+    install_desktop_shortcuts
     while true; do
         header
         printf "%b\n" "$WHITE$BOLD  SYSTEM OVERVIEW$RESET"
@@ -403,6 +422,7 @@ main_menu(){
         printf "  %b System Information\n" "$GREEN[08]$RESET"
         printf "  %b Setup Status Checker\n" "$GREEN[09]$RESET"
         printf "  %b Exit\n" "$RED[00]$RESET"
+        printf "%b\n" "$DIM  Quick commands: start-desktop | stop-desktop$RESET"
         line
         printf "%b" "$CYAN$BOLD  HACKLAB@DEBIAN >> $RESET"
         read -r choice
