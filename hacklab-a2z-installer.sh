@@ -197,6 +197,18 @@ finish(){
   echo "  pulseaudio --start --exit-idle-time=-1"
   echo "  termux-x11 :1 &"
   echo "  proot-distro login debian --shared-tmp -- bash -lc 'export DISPLAY=:1 PULSE_SERVER=tcp:127.0.0.1:4713; mkdir -p /tmp/runtime-root; chmod 700 /tmp/runtime-root; dbus-launch --exit-with-session startxfce4'"
+  echo
+  printf "%b\\n" "$G Launching HACKLAB Debian Desktop Manager...$R"
+  local manager="$HOME/debian-desktop-setup.sh"
+  if [ ! -f "$manager" ]; then
+    info "Downloading Debian Desktop Manager..."
+    curl -fsSL "https://raw.githubusercontent.com/1ovimani/-HackLab-Termux/main/debian-desktop-setup.sh" -o "$manager" || {
+      warn "Could not download Debian Desktop Manager. Run it manually later."
+      return 0
+    }
+  fi
+  chmod +x "$manager"
+  bash "$manager"
 }
 box_row(){
   local color="$1" value="$2" inner="$3"
