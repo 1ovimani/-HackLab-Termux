@@ -21,12 +21,16 @@ banner(){
  clear 2>/dev/null || true
  printf "%b\n" "$MAGENTA"
  cat <<'ART'
- _   _   _    ____ _  __    _    ____  
-| | | | / \\  / ___| |/ /   / \\  | __ ) 
-| |_| |/ _ \\| |   | ' /   / _ \\ |  _ \\ 
-|  _  / ___ \\ |___| . \\  / ___ \\| |_) |
-|_| |_/_/   \\_\\____|_|\\_\\/_/   \\_\\____/
-          DEBIAN DESKTOP EDITION
++--------------------------------------------------+
+|                                                  |
+|  H   H   AAAAA   CCCCC  K   K  L      AAAAA  B   |
+|  H   H   A   A  C      K  K   L      A   A  B   |
+|  HHHHH   AAAAA  C      KKK    L      AAAAA  BBB |
+|  H   H   A   A  C      K  K   L      A   A  B   |
+|  H   H   A   A   CCCCC K   K  LLLLL  A   A  BBB |
+|                                                  |
+|              DEBIAN DESKTOP EDITION              |
++--------------------------------------------------+
 ART
  printf "%b\n" "${RESET}${WHITE}Developer: Md. Shariful Islam | HackLab${RESET}"
  line
