@@ -331,7 +331,7 @@ setup_status(){
     if debian_ready; then
         success "Debian rootfs: available"
         echo "  Architecture: $(debian dpkg --print-architecture 2>/dev/null)"
-        if debian bash -lc 'dpkg-query -W -f="\${Status}" xfce4 2>/dev/null | grep -q "install ok installed"'; then
+        if debian bash -lc 'dpkg -s xfce4 2>/dev/null | grep -q "^Status: install ok installed$"'; then
             success "XFCE4: installed"
         else
             warning "XFCE4: not detected"
