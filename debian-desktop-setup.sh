@@ -76,9 +76,12 @@ detect_arch(){
 debian(){ proot-distro login "$DISTRO" --shared-tmp -- "$@"; }
 debian_exists(){
     proot-distro list 2>/dev/null |
-        grep -Eq '^[[:space:]]*\*[[:space:]]+debian([[:space:]]|$)'
+        grep -Eq '\*[[:space:]]*debian([[:space:]]|$)'
 }
-debian_ready(){ debian_exists && debian dpkg --print-architecture >/dev/null 2>&1; }
+debian_ready(){
+    debian_exists || return 1
+    proot-distro login "$DISTRO" -- dpkg --print-architecture >/dev/null 2>&1
+}
 
 verify_debian_arch(){
     local deb_arch
