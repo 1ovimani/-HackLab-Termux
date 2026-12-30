@@ -199,33 +199,40 @@ finish(){
   echo "  proot-distro login debian --shared-tmp -- bash -lc 'export DISPLAY=:1 PULSE_SERVER=tcp:127.0.0.1:4713; mkdir -p /tmp/runtime-root; chmod 700 /tmp/runtime-root; dbus-launch --exit-with-session startxfce4'"
 }
 main(){
-  local mode
+  local mode cols width inner border
   clear 2>/dev/null || true
-  printf "%b\\n" "$C"
+  cols="$(tput cols 2>/dev/null || echo 48)"
+  [[ "$cols" =~ ^[0-9]+$ ]] || cols=48
+  width=$((cols-2))
+  [ "$width" -gt 58 ] && width=58
+  [ "$width" -lt 34 ] && width=34
+  inner=$((width-2))
+  border="$(printf '%*s' "$inner" '' | tr ' ' '═')"
+  printf "%b\n" "$C"
   cat <<'BANNER'
  _   _    _    ____ _  __ _      ____  ___
-| | | |  / \\  / ___| |/ /| |    | __ )|_ _|
-| |_| | / _ \\| |   | ' / | |    |  _ \\| |
-|  _  |/ ___ \\ |___| . \\ | |___| |_) | |
-|_| |_/_/   \\_\\____|_|\\_\\_____|____/___|
+| | | |  / \  / ___| |/ /| |    | __ )|_ _|
+| |_| | / _ \| |   | ' / | |    |  _ \| |
+|  _  |/ ___ \ |___| . \ | |___| |_) | |
+|_| |_/_/   \_\____|_|\_\|_____|____/___|
        A-TO-Z LINUX WORKSTATION
 BANNER
-  printf "%b\\n" "$R"
-  printf "%b\\n" "$C┌──────────────────────────────────────┐$R"
-  printf "%b\\n" "$C│$G       HACKLAB INSTALLER MENU        $C│$R"
-  printf "%b\\n" "$C├──────────────────────────────────────┤$R"
-  printf "%b\\n" "$C│$G [01]$R SYSTEM ONLY                    $C│$R"
-  printf "%b\\n" "$C│$DIM      Debian + XFCE + X11 + Audio$R   $C│$R"
-  printf "%b\\n" "$C│$G [02]$R FULL FEATURES                  $C│$R"
-  printf "%b\\n" "$C│$DIM      System + all applications$R     $C│$R"
-  printf "%b\\n" "$C│$G [03]$R SYSTEM + CHOOSE APPS           $C│$R"
-  printf "%b\\n" "$C│$DIM      Select app groups after setup$R  $C│$R"
-  printf "%b\\n" "$C│$G [04]$R APP CENTER                     $C│$R"
-  printf "%b\\n" "$C│$DIM      Add apps to existing Debian$R    $C│$R"
-  printf "%b\\n" "$C│$RED [00]$R EXIT                          $C│$R"
-  printf "%b\\n" "$C└──────────────────────────────────────┘$R"
-  printf "%b\\n" "$Y MD. SHARIFUL ISLAM | HACKLAB$R"
-  printf "%b\\n" "$DIM Log: $LOG_FILE$R"
+  printf "%b\n" "$R"
+  printf "%b\n" "$C╔\${border}╗$R"
+  printf "%b\n" "$C║$G H A C K L A B   P R E M I U M   I N S T A L L E R $R$C║$R"
+  printf "%b\n" "$C╠\${border}╣$R"
+  printf "%b\n" "$C║$G [01]$R SYSTEM ONLY$C║$R"
+  printf "%b\n" "$C║$DIM      Debian + XFCE + X11 + Audio + Core$R$C║$R"
+  printf "%b\n" "$C║$G [02]$R FULL FEATURES$C║$R"
+  printf "%b\n" "$C║$DIM      System + all application suites$R$C║$R"
+  printf "%b\n" "$C║$G [03]$R SYSTEM + CHOOSE APPS$C║$R"
+  printf "%b\n" "$C║$DIM      Choose app groups after system setup$R$C║$R"
+  printf "%b\n" "$C║$G [04]$R APP CENTER$C║$R"
+  printf "%b\n" "$C║$DIM      Add apps to existing Debian later$R$C║$R"
+  printf "%b\n" "$C║$RED [00]$R EXIT$C║$R"
+  printf "%b\n" "$C╚\${border}╝$R"
+  printf "%b\n" "$Y Developer: MD. SHARIFUL ISLAM | HACKLAB$R"
+  printf "%b\n" "$DIM Log: $LOG_FILE$R"
   storage_panel
   printf "%b" "$C HACKLAB >> $R"
   read -r mode
