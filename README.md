@@ -170,5 +170,27 @@ Installer Root Access চায় না, ব্যক্তিগত ফাইল
 Maintainer: [@1ovimani](https://github.com/1ovimani)  
 Repository: https://github.com/1ovimani/-HackLab-Termux
 
+
+## Credits & Official Links
+
+**Developer / Maintainer:** Md. Shariful Islam
+
+- **GitHub:** https://github.com/1ovimani
+- **YouTube:** https://youtube.com/@kheyatori-2151
+- **Telegram:** https://t.me/msi_bg
+- **Project Repository:** https://github.com/1ovimani/-HackLab-Termux
+
+### বাংলা — ডেভেলপার ও যোগাযোগ
+
+**ডেভেলপার ও প্রজেক্ট মেইনটেইনার:** Md. Shariful Islam
+
+- **GitHub:** https://github.com/1ovimani
+- **YouTube চ্যানেল:** https://youtube.com/@kheyatori-2151
+- **Telegram:** https://t.me/msi_bg
+- **HackLab-Termux Project:** https://github.com/1ovimani/-HackLab-Termux
+
+এই প্রজেক্টটি তৈরি ও রক্ষণাবেক্ষণ করেছেন Md. Shariful Islam। ব্যবহার, শেয়ার বা উন্নয়নে অবদান রাখার সময় ডেভেলপারের ক্রেডিট অক্ষুণ্ণ রাখুন।
+
+
 ## License
 MIT License. See [LICENSE](LICENSE).
