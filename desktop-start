@@ -1,0 +1,33 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# HACKLAB Debian XFCE Desktop starter
+# Developer: MD. SHARIFUL ISLAM
+set -u
+DISPLAY_NUM=:1
+PULSE_ADDR=tcp:127.0.0.1:4713
+
+if ! command -v proot-distro >/dev/null 2>&1; then
+  echo "ERROR: proot-distro is not installed. Run the HACKLAB installer first."
+  exit 1
+fi
+if ! proot-distro login debian -- /bin/true >/dev/null 2>&1; then
+  echo "ERROR: Debian is not installed or unavailable."
+  exit 1
+fi
+if ! command -v termux-x11 >/dev/null 2>&1; then
+  echo "ERROR: termux-x11 package is missing. Install it from the Desktop Manager option 07."
+  exit 1
+fi
+
+echo "Starting PulseAudio..."
+if command -v pulseaudio >/dev/null 2>&1; then
+  pulseaudio --check >/dev/null 2>&1 || pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1" >/dev/null 2>&1 || true
+fi
+
+echo "Starting Termux:X11..."
+if ! pgrep -a termux-x11 >/dev/null 2>&1; then
+  termux-x11 "$DISPLAY_NUM" >/dev/null 2>&1 &
+  sleep 2
+fi
+
+echo "Launching Debian XFCE Desktop..."
+proot-distro login debian --shared-tmp -- bash -lc 'export DISPLAY=:1 PULSE_SERVER=tcp:127.0.0.1:4713; export XDG_RUNTIME_DIR=/tmp/runtime-root; mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"; dbus-launch --exit-with-session startxfce4'
