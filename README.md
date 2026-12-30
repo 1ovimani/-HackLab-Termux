@@ -1,7 +1,10 @@
-# HackLab-Termux
+# HackLab-Termux — Debian XFCE Desktop Setup for Android & Termux
 
-**A customizable, colorful startup dashboard for Termux.**  
-**Termux-er jonno nijer nam diye sajano colorful startup dashboard.**
+**Install and manage a Debian Linux XFCE4 desktop on Android using Termux, proot-distro and Termux:X11.** Includes automatic Termux architecture detection, audio configuration, fonts, browser and Linux utilities, plus a customizable colorful Termux startup dashboard.
+
+**Android-এ Termux দিয়ে Debian Linux XFCE4 Desktop সেটআপ করো।** এতে রয়েছে 32/64-bit architecture detection, Termux:X11, audio, fonts, browser ও Linux utilities-এর guided installer এবং নিজের নাম দিয়ে সাজানো colorful Termux startup dashboard.
+
+[Debian Desktop Tutorial](#debian-desktop-setup--বাংলা-সম্পূর্ণ-টিউটোরিয়াল) | [Dashboard Installer](#install-recommended) | [বাংলা](#বাংলা)
 
 [English](#english) | [বাংলা](#বাংলা)
 
