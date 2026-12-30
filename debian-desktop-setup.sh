@@ -276,35 +276,35 @@ start_desktop(){
 
 stop_desktop(){
     header
-    info "Stopping XFCE session inside Debian..."
+    info "Stopping Debian XFCE Desktop..."
     if debian_ready; then
         debian bash -lc '
-            for process in xfce4-session xfwm4 xfce4-panel xfdesktop xfsettingsd xfconfd xfce4-power-manager; do
-                pkill -TERM -x "$process" 2>/dev/null || true
-            done
-            pkill -TERM -f "[d]bus-launch --exit-with-session startxfce4" 2>/dev/null || true
-            sleep 1
-            for process in xfce4-session xfwm4 xfce4-panel xfdesktop xfsettingsd xfconfd xfce4-power-manager; do
-                pkill -KILL -x "$process" 2>/dev/null || true
-            done
+            pkill -TERM xfce4-session 2>/dev/null || true
+            pkill -TERM xfwm4 2>/dev/null || true
+            pkill -TERM xfce4-panel 2>/dev/null || true
+            pkill -TERM xfdesktop 2>/dev/null || true
+            pkill -TERM xfconfd 2>/dev/null || true
         '
     else
         warning "Debian is not available; skipping XFCE cleanup."
     fi
 
-    info "Stopping Termux:X11 server on display $DISPLAY_NUM..."
-    pkill -TERM -x termux-x11 2>/dev/null || true
-    pkill -TERM -f "[t]ermux-x11 $DISPLAY_NUM" 2>/dev/null || true
+    info "Stopping Termux:X11..."
+    pkill -TERM termux-x11 2>/dev/null || true
     sleep 2
-    pkill -KILL -x termux-x11 2>/dev/null || true
-    pkill -KILL -f "[t]ermux-x11 $DISPLAY_NUM" 2>/dev/null || true
 
-    if pgrep -x termux-x11 >/dev/null 2>&1 || pgrep -f "[t]ermux-x11 $DISPLAY_NUM" >/dev/null 2>&1; then
-        warning "Some Termux:X11 process may still be running."
-    else
-        success "Termux:X11 server stopped."
+    if pgrep -a termux-x11 >/dev/null 2>&1; then
+        warning "Termux:X11 is still running; forcing shutdown..."
+        pkill -KILL termux-x11 2>/dev/null || true
+        sleep 1
     fi
-    success "XFCE desktop stop sequence completed. PulseAudio was left running."
+
+    if pgrep -a termux-x11 >/dev/null 2>&1; then
+        warning "Termux:X11 process is still detected."
+    else
+        success "Termux:X11 stopped."
+    fi
+    success "Desktop stopped. PulseAudio was left running."
     pause
 }
 
