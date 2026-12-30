@@ -21,7 +21,7 @@ step=0; failed=0; skipped=0
 say(){ printf "%b\n" "$C[HACKLAB]$R $*"; }
 ok(){ printf "%b\n" "$G[ OK ]$R $*"; }
 warn(){ printf "%b\n" "$Y[WARN]$R $*"; }
-bad(){ printf "%b\\n" "$RED[FAIL]$R $*"; }
+bad(){ printf "%b\n" "$RED[FAIL]$R $*"; }
 run_step(){
   step=$((step+1)); printf "\n%b\n" "$C━━━━━━━━ STEP $step: $* ━━━━━━━━$R"
 }
@@ -125,7 +125,7 @@ EOF
 install_apps(){
   local choice
   clear 2>/dev/null || true
-  printf "%b\\n" "$C"
+  printf "%b\n" "$C"
   cat <<'APP'
 ╔══════════════════════════════════════════════════════════════╗
 ║                    HACKLAB APP CENTER                       ║
@@ -181,7 +181,7 @@ finish(){
 main(){
   local mode
   clear 2>/dev/null || true
-  printf "%b\\n" "$C"
+  printf "%b\n" "$C"
   cat <<'BANNER'
 ██╗  ██╗ █████╗  ██████╗██╗  ██╗██╗      █████╗ ██████╗
 ██║  ██║██╔══██╗██╔════╝██║ ██╔╝██║     ██╔══██╗██╔══██╗
@@ -191,22 +191,22 @@ main(){
 ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝
           A - T O - Z   L I N U X   W O R K S T A T I O N
 BANNER
-  printf "%b\\n" "$R"
-  printf "%b\\n" "$C╔══════════════════════════════════════════════════════════════╗$R"
-  printf "%b\\n" "$C║$R  $G HACKLAB PREMIUM INSTALLATION CONTROL CENTER $R          $C║$R"
-  printf "%b\\n" "$C╠══════════════════════════════════════════════════════════════╣$R"
-  printf "%b\\n" "$C║$R  $G[01]$R SYSTEM ONLY                                         $C║$R"
-  printf "%b\\n" "$C║$R       Debian + XFCE + X11 + Audio + Core Utilities         $C║$R"
-  printf "%b\\n" "$C║$R  $G[02]$R FULL FEATURES                                       $C║$R"
-  printf "%b\\n" "$C║$R       System + All Applications                            $C║$R"
-  printf "%b\\n" "$C║$R  $G[03]$R SYSTEM + CHOOSE APPS                                $C║$R"
-  printf "%b\\n" "$C║$R       Install system, then select app categories           $C║$R"
-  printf "%b\\n" "$C║$R  $G[04]$R APP CENTER                                          $C║$R"
-  printf "%b\\n" "$C║$R       Add applications later to existing Debian           $C║$R"
-  printf "%b\\n" "$C║$R  $RED[00]$R EXIT                                              $C║$R"
-  printf "%b\\n" "$C╚══════════════════════════════════════════════════════════════╝$R"
-  printf "%b\\n" "$Y Developer: MD. SHARIFUL ISLAM | HACKLAB$R"
-  printf "%b\\n' "$DIM Log: $LOG_FILE$R"
+  printf "%b\n" "$R"
+  printf "%b\n" "$C╔══════════════════════════════════════════════════════════════╗$R"
+  printf "%b\n" "$C║$R  $G HACKLAB PREMIUM INSTALLATION CONTROL CENTER $R          $C║$R"
+  printf "%b\n" "$C╠══════════════════════════════════════════════════════════════╣$R"
+  printf "%b\n" "$C║$R  $G[01]$R SYSTEM ONLY                                         $C║$R"
+  printf "%b\n" "$C║$R       Debian + XFCE + X11 + Audio + Core Utilities         $C║$R"
+  printf "%b\n" "$C║$R  $G[02]$R FULL FEATURES                                       $C║$R"
+  printf "%b\n" "$C║$R       System + All Applications                            $C║$R"
+  printf "%b\n" "$C║$R  $G[03]$R SYSTEM + CHOOSE APPS                                $C║$R"
+  printf "%b\n" "$C║$R       Install system, then select app categories           $C║$R"
+  printf "%b\n" "$C║$R  $G[04]$R APP CENTER                                          $C║$R"
+  printf "%b\n" "$C║$R       Add applications later to existing Debian           $C║$R"
+  printf "%b\n" "$C║$R  $RED[00]$R EXIT                                              $C║$R"
+  printf "%b\n" "$C╚══════════════════════════════════════════════════════════════╝$R"
+  printf "%b\n" "$Y Developer: MD. SHARIFUL ISLAM | HACKLAB$R"
+  printf "%b\n" "$DIM Log: $LOG_FILE$R"
   printf "%b" "$C HACKLAB@INSTALLER >> $R"
   read -r mode
   case "$mode" in
@@ -215,8 +215,8 @@ BANNER
       printf "%b" "$Y Start selected installation? [y/N]: $R"; read -r answer
       case "$answer" in y|Y|yes|YES) ;; *) echo "Cancelled."; exit 0;; esac
       system_setup || { echo "System installation failed. Log: $LOG_FILE"; exit 1; }
-      [ "$mode" = 2 ] || [ "$mode" = 02 ] && full_apps
-      [ "$mode" = 3 ] || [ "$mode" = 03 ] && install_apps
+      case "$mode" in 2|02) full_apps;; esac
+      case "$mode" in 3|03) install_apps;; esac
       finish
       ;;
     4|04)
