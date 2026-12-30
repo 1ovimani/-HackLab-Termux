@@ -180,8 +180,36 @@ full_apps(){
   install_group "Web server and database" apache2 mariadb-server mariadb-client phpmyadmin
   install_group "Extra fonts" fonts-noto-extra fonts-kacst fonts-khmeros fonts-sil-gentium
 }
+install_desktop_commands(){
+  run_step "Install desktop start/stop commands"
+  local bin="$HOME/bin"
+  local base="https://raw.githubusercontent.com/1ovimani/-HackLab-Termux/main"
+  mkdir -p "$bin"
+  if curl -fsSL "$base/desktop-start" -o "$bin/desktop-start"; then
+    chmod +x "$bin/desktop-start"
+    ln -sf "$bin/desktop-start" "$bin/start-desktop"
+    ok "start-desktop command installed"
+  else
+    warn "Could not download desktop-start."
+    failed=$((failed+1))
+  fi
+  if curl -fsSL "$base/desktop-stop" -o "$bin/desktop-stop"; then
+    chmod +x "$bin/desktop-stop"
+    ln -sf "$bin/desktop-stop" "$bin/stop-desktop"
+    ok "stop-desktop command installed"
+  else
+    warn "Could not download desktop-stop."
+    failed=$((failed+1))
+  fi
+  if ! grep -qxF 'export PATH="$HOME/bin:$PATH"' "$HOME/.bashrc" 2>/dev/null; then
+    printf '\nexport PATH="$HOME/bin:$PATH"\n' >> "$HOME/.bashrc"
+  fi
+  export PATH="$bin:$PATH"
+  ok "Desktop command shortcuts are ready."
+}
 finish(){
   run_step "Final configuration and checks"
+  install_desktop_commands
   storage_panel
   if command -v pulseaudio >/dev/null 2>&1; then
     pulseaudio --check >/dev/null 2>&1 || pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1" || warn "PulseAudio start failed."
@@ -193,10 +221,9 @@ finish(){
   echo "Package groups with errors: $failed"
   echo "Full log: $LOG_FILE"
   warn "Install/open the Termux:X11 Android APK separately if not already installed."
-  echo "XFCE start command:"
-  echo "  pulseaudio --start --exit-idle-time=-1"
-  echo "  termux-x11 :1 &"
-  echo "  proot-distro login debian --shared-tmp -- bash -lc 'export DISPLAY=:1 PULSE_SERVER=tcp:127.0.0.1:4713; mkdir -p /tmp/runtime-root; chmod 700 /tmp/runtime-root; dbus-launch --exit-with-session startxfce4'"
+  echo "Quick commands are installed:"
+  echo "  start-desktop  - Start Debian XFCE + Termux:X11"
+  echo "  stop-desktop   - Stop XFCE + Termux:X11"
   echo
   printf "%b\\n" "$G Launching HACKLAB Debian Desktop Manager...$R"
   local manager="$HOME/debian-desktop-setup.sh"
